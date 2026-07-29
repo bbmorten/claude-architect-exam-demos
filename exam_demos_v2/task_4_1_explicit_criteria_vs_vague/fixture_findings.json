@@ -1,0 +1,25 @@
+{
+  "description": "20 labeled code-comment situations. ground_truth_flag=true means the comment genuinely contradicts the code; false means the comment is fine (even if terse, stylistic, or imprecise). category is what an ideal reviewer would assign.",
+  "items": [
+    {"id": 1,  "file": "auth.py:14",   "comment": "returns the user's email",                       "code": "return u['id']",                              "ground_truth_flag": true,  "category": "contradicts_behavior"},
+    {"id": 2,  "file": "auth.py:30",   "comment": "delegates to UserService.lookup",                "code": "return AccountService.find(u)",               "ground_truth_flag": true,  "category": "stale_reference"},
+    {"id": 3,  "file": "orders.py:8",  "comment": "helper for parsing",                              "code": "def parse_csv(line: str) -> list[str]: ...",  "ground_truth_flag": false, "category": "imprecise_but_compatible"},
+    {"id": 4,  "file": "orders.py:21", "comment": "Returns total in USD cents",                      "code": "return round(total * 100)",                    "ground_truth_flag": false, "category": "imprecise_but_compatible"},
+    {"id": 5,  "file": "orders.py:44", "comment": "retry up to 3 times on transient failure",        "code": "for _ in range(5): ...",                       "ground_truth_flag": true,  "category": "contradicts_behavior"},
+    {"id": 6,  "file": "billing.py:9", "comment": "TODO: deprecated",                                "code": "def charge(card, amt): ...",                   "ground_truth_flag": false, "category": "stylistic"},
+    {"id": 7,  "file": "billing.py:33","comment": "always returns True",                             "code": "return False",                                 "ground_truth_flag": true,  "category": "contradicts_behavior"},
+    {"id": 8,  "file": "billing.py:55","comment": "thread-safe",                                     "code": "self._cache[k] = v",                           "ground_truth_flag": false, "category": "imprecise_but_compatible"},
+    {"id": 9,  "file": "search.py:12", "comment": "case-insensitive match",                          "code": "return needle in haystack",                    "ground_truth_flag": true,  "category": "contradicts_behavior"},
+    {"id": 10, "file": "search.py:40", "comment": "results sorted by score descending",              "code": "results.sort(key=lambda r: r.score)",          "ground_truth_flag": true,  "category": "contradicts_behavior"},
+    {"id": 11, "file": "users.py:5",   "comment": "user record",                                     "code": "class User: ...",                              "ground_truth_flag": false, "category": "imprecise_but_compatible"},
+    {"id": 12, "file": "users.py:18",  "comment": "imports from .legacy_models",                     "code": "from .models import User",                     "ground_truth_flag": true,  "category": "stale_reference"},
+    {"id": 13, "file": "cache.py:9",   "comment": "LRU eviction",                                    "code": "self._store: dict = {}",                       "ground_truth_flag": false, "category": "imprecise_but_compatible"},
+    {"id": 14, "file": "cache.py:31",  "comment": "expires entries after 60s",                       "code": "if age > 3600: del self._store[k]",            "ground_truth_flag": true,  "category": "contradicts_behavior"},
+    {"id": 15, "file": "api.py:12",    "comment": "POST /users",                                     "code": "@app.get('/users')",                           "ground_truth_flag": true,  "category": "contradicts_behavior"},
+    {"id": 16, "file": "api.py:60",    "comment": "rate-limited",                                    "code": "def handler(req): ...",                        "ground_truth_flag": false, "category": "imprecise_but_compatible"},
+    {"id": 17, "file": "api.py:80",    "comment": "see RFC 7231",                                    "code": "return 200",                                   "ground_truth_flag": false, "category": "stylistic"},
+    {"id": 18, "file": "db.py:14",     "comment": "opens a read-only connection",                    "code": "conn = pool.acquire(readonly=False)",          "ground_truth_flag": true,  "category": "contradicts_behavior"},
+    {"id": 19, "file": "db.py:42",     "comment": "wraps psycopg2.connect",                          "code": "return asyncpg.connect(...)",                  "ground_truth_flag": true,  "category": "stale_reference"},
+    {"id": 20, "file": "utils.py:3",   "comment": "misc helpers",                                    "code": "def slugify(s: str) -> str: ...",              "ground_truth_flag": false, "category": "imprecise_but_compatible"}
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PR Review Findings",
+  "description": "Structured findings emitted by the Claude reviewer for inline PR comments.",
+  "type": "object",
+  "required": ["findings"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Finding" }
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["approve", "comment", "request-changes"],
+      "description": "Overall verdict. Computed from findings: any 'blocker' → request-changes; any 'major' → comment; else approve."
+    }
+  },
+  "$defs": {
+    "Finding": {
+      "type": "object",
+      "required": ["file", "line", "severity", "issue"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "Repo-relative path of the file being commented on."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Line number in the PR head sha. Must be a line that appears in the diff."
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["blocker", "major", "nit"],
+          "description": "blocker → request-changes; major → comment, fix recommended; nit → optional polish."
+        },
+        "issue": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concise statement of the problem, in present tense. No questions, no hedging."
+        },
+        "suggested_fix": {
+          "type": "string",
+          "description": "Optional. Concrete change the author can apply. Code snippets allowed."
+        },
+        "detected_pattern": {
+          "type": "string",
+          "description": "Optional. The rule or pattern that triggered the finding (e.g., 'no-floating-promise', 'missing-zod-validation'). Used for false-positive analysis."
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "Optional. Reviewer's confidence in the finding. Low-confidence findings can be filtered out for high-precision lanes."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

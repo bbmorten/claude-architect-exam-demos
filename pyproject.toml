@@ -1,0 +1,16 @@
+[project]
+name = "claude-architect-exam-demos"
+version = "0.1.0"
+description = "30 teaching demos for the Claude Certified Architect - Foundations exam guide."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.103.1",
+    "claude-agent-sdk>=0.2.82",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0",
+    "requests>=2.31",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,101 @@
+name: Claude PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+# One review run per PR — cancel earlier in-progress runs for the same
+# PR if a new push arrives.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      # ── CONCEPT: untrusted input stays out of `run:` scripts ──
+      # PR titles/bodies/branch names are attacker-controlled text. Inlined
+      # into a `run:` block they become shell code (workflow injection);
+      # passed through env vars they stay data.
+      # All PR-derived values come through env vars (never inlined into
+      # `run:` scripts) — see GH workflow-injection guidance.
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Node (for the Claude Code CLI)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Set up Python (for the comment formatter)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compute the diff
+        id: diff
+        run: |
+          git diff "$PR_BASE_SHA...$PR_HEAD_SHA" > pr.diff
+          echo "diff-bytes=$(wc -c < pr.diff)" >> "$GITHUB_OUTPUT"
+
+      # The critical flags:
+      #   -p                    non-interactive (stops the hang from Q10)
+      #   --output-format json  machine-readable findings
+      #   --json-schema         enforce the shape we'll consume
+      #   --no-resume           a fresh session: no carried state from prior
+      #                         runs on this branch
+      #
+      # ── CONCEPT: non-interactive mode (-p / --print) ──
+      # -p runs one prompt and exits — no conversational session, nothing
+      # waiting on stdin. Without it the CLI blocks for input and the job
+      # dies at timeout-minutes: the exam-Q10 "hang". The distractor flags
+      # (CLAUDE_HEADLESS, --batch) don't exist.
+      # See CONCEPTS.md#non-interactive-mode
+      #
+      # ── CONCEPT: structured output (--output-format json + --json-schema) ──
+      # The schema guarantees the output PARSES (no syntax errors); the next
+      # step still validates values (semantics). That split is why
+      # post_comments.py can be plain Python with no LLM in it.
+      # See CONCEPTS.md#structured-output-tool-use--json-schema
+      #
+      # ── CONCEPT: session isolation (--no-resume) ──
+      # A session is a saved conversation with its own context window.
+      # Forcing a fresh one means the reviewer carries none of the
+      # generator's rationale — no sunk-cost reasoning about the code it is
+      # about to judge. See CONCEPTS.md#session-resume-and-fork
+      - name: Run Claude reviewer (independent session)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude \
+            -p "Review the diff in pr.diff against the team checklist in \
+                CLAUDE.md. Emit ONLY structured findings matching schema.json. \
+                Do not include any prose. Severity ∈ {blocker, major, nit}." \
+            --output-format json \
+            --json-schema ./exam_demos_v2/task_3_6_claude_code_in_ci/schema.json \
+            --no-resume \
+            > findings.json
+
+      - name: Post inline PR comments
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python exam_demos_v2/task_3_6_claude_code_in_ci/post_comments.py \
+            --findings findings.json \
+            --pr "$PR_NUMBER" \
+            --sha "$PR_HEAD_SHA"

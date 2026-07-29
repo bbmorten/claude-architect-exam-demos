@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "file": "packages/api/src/orders/create.ts",
+      "line": 42,
+      "severity": "blocker",
+      "issue": "User-supplied `customerId` is interpolated into a raw SQL string. Drizzle's `findFirst` with a `where` clause should be used instead.",
+      "suggested_fix": "const customer = await db.query.customers.findFirst({ where: eq(customers.id, customerId) });",
+      "detected_pattern": "raw-sql-with-user-input",
+      "confidence": "high"
+    },
+    {
+      "file": "packages/api/src/orders/create.ts",
+      "line": 58,
+      "severity": "major",
+      "issue": "Async handler does not await `auditLog.write(...)`. The promise will be dropped — failed audits won't surface.",
+      "suggested_fix": "await auditLog.write({ orderId, customerId });",
+      "detected_pattern": "floating-promise",
+      "confidence": "high"
+    },
+    {
+      "file": "packages/web/app/orders/page.tsx",
+      "line": 17,
+      "severity": "major",
+      "issue": "Direct `fetch('https://api.acme.com/...')` in a Server Component. Per `packages/web/CLAUDE.md`, use the typed `api` client from `lib/api.ts`.",
+      "suggested_fix": "import { api } from '@/lib/api'; const orders = await api.orders.list();",
+      "detected_pattern": "direct-fetch-in-component",
+      "confidence": "medium"
+    },
+    {
+      "file": "packages/api/src/orders/create.ts",
+      "line": 12,
+      "severity": "nit",
+      "issue": "Unused import `getUnixTime` from `date-fns`.",
+      "detected_pattern": "unused-import",
+      "confidence": "high"
+    }
+  ],
+  "verdict": "request-changes"
+}

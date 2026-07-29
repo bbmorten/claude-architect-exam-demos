@@ -1,0 +1,36 @@
+{
+  "_comment": [
+    "USER-SCOPED MCP CONFIG — lives in ~/.claude.json (or the user-scope",
+    "equivalent in your Claude install). NOT committed to any repo. Use this",
+    "scope for servers YOU PERSONALLY want available in every project — a",
+    "scratch playground server, a CLI you wrap around your private notes,",
+    "an experimental MCP you're prototyping.",
+    "",
+    "Project-scoped `.mcp.json` wins for any name collision: if both files",
+    "declare a server called `github`, the project's wins inside that repo.",
+    "",
+    "Secrets here still go through env-var expansion — never inline tokens.",
+    "",
+    "CONCEPT: MCP user scope. Personal servers live here so they follow YOU",
+    "across projects without being forced on teammates who clone the repo.",
+    "See ../../CONCEPTS.md#mcp-model-context-protocol"
+  ],
+
+  "mcpServers": {
+    "personal_notes": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "personal-notes-mcp"],
+      "env": {
+        "NOTES_DIR": "${HOME}/Documents/personal-notes"
+      }
+    },
+
+    "experimental_rag": {
+      "_comment": "A personal experiment — should NEVER be in the team's project .mcp.json.",
+      "type": "stdio",
+      "command": "python",
+      "args": ["${HOME}/code/rag-experiments/serve.py"]
+    }
+  }
+}

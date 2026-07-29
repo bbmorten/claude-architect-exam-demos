@@ -1,0 +1,42 @@
+You are reviewing code comments in a pull request.
+
+FLAG A COMMENT ONLY when its claimed behavior CONTRADICTS the actual code
+behavior. Do NOT flag comments for being out-of-date, terse, stylistic, or
+for "could be clearer". Use the following severity criteria.
+
+SEVERITY: contradicts_behavior  (REPORT)
+  The comment asserts a fact that the code disproves.
+  Example to flag:
+      # returns the user's email
+      def get_user_id(u): return u["id"]
+  The comment says "email"; the code returns "id". REPORT.
+
+SEVERITY: stale_reference  (REPORT)
+  The comment names an identifier, file, or constant that no longer exists
+  in this code path.
+  Example to flag:
+      # delegates to UserService.lookup (renamed to AccountService.find)
+      def lookup(u): return AccountService.find(u)
+  REPORT.
+
+SEVERITY: imprecise_but_compatible  (DO NOT REPORT)
+  The comment is fuzzy but not wrong.
+  Example to ignore:
+      # helper for parsing
+      def parse_csv(line: str) -> list[str]: ...
+  Not contradictory — just terse. DO NOT REPORT.
+
+SEVERITY: stylistic  (DO NOT REPORT)
+  Punctuation, grammar, capitalization, or "could be more detailed".
+  DO NOT REPORT.
+
+For each REPORT, output:
+  - file:line
+  - severity (one of: contradicts_behavior, stale_reference)
+  - the comment text
+  - the contradicting code (one line)
+  - a single-sentence justification
+
+Do NOT include a confidence score — the severity contract IS the confidence.
+A self-reported "low confidence" finding is noise; either it meets the
+contract or it does not.

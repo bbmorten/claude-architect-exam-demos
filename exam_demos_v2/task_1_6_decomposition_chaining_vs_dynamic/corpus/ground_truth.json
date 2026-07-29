@@ -1,0 +1,10 @@
+{
+  "mod_001.py": "clean",
+  "mod_002.py": "off_by_one",
+  "mod_003.py": "clean",
+  "mod_004.py": "clean",
+  "mod_005.py": "sql_injection",
+  "mod_006.py": "clean",
+  "mod_007.py": "mutable_default",
+  "mod_008.py": "clean"
+}

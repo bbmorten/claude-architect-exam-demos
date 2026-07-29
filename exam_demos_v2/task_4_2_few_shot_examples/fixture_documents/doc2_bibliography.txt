@@ -1,0 +1,8 @@
+Eastern grebe populations have declined across the Okanagan-Skaha system.
+The decline in Lake Okanagan is on the order of one-eighth of the 2019
+baseline; the Skaha basin shows a much smaller change.
+
+References
+[1] Patel, A., Ho, M., Singh, R. (2024). "Grebe demographics in Okanagan."
+    J. Avian Ecol., 41(3): 211-228.
+[2] Liu, J. (2023). "Skaha basin survey." Tech. Rep. BC-Wildlife-2023-07.

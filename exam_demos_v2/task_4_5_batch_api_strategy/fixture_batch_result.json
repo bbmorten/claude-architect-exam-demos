@@ -1,0 +1,88 @@
+{
+  "_description": "Sample Message Batches API result file (one entry per custom_id). Mixed successes and failures, covering the four failure modes: transient, oversized, validation rejection, expired.",
+  "results": [
+    {
+      "custom_id": "doc-001",
+      "result": {
+        "type": "succeeded",
+        "message": {
+          "id": "msg_01ABC", "model": "claude-sonnet-4-5",
+          "content": [{"type": "text", "text": "{\"invoice_number\":\"INV-2024-0815\",\"vendor_name\":\"Acme Widgets\",\"total_amount\":1220.40,\"currency\":\"USD\"}"}],
+          "usage": {"input_tokens": 240, "output_tokens": 80}
+        }
+      }
+    },
+    {
+      "custom_id": "doc-002",
+      "result": {
+        "type": "succeeded",
+        "message": {
+          "id": "msg_01DEF", "model": "claude-sonnet-4-5",
+          "content": [{"type": "text", "text": "{\"invoice_number\":\"RCPT-0001\",\"vendor_name\":\"Coffee Stop\",\"total_amount\":4.75,\"currency\":\"USD\"}"}],
+          "usage": {"input_tokens": 200, "output_tokens": 60}
+        }
+      }
+    },
+    {
+      "custom_id": "doc-003",
+      "result": {
+        "type": "errored",
+        "error": {
+          "type": "rate_limit_error",
+          "message": "rate limit exceeded — transient"
+        }
+      }
+    },
+    {
+      "custom_id": "doc-004",
+      "result": {
+        "type": "errored",
+        "error": {
+          "type": "invalid_request_error",
+          "message": "input exceeds max context length of 200000 tokens"
+        }
+      }
+    },
+    {
+      "custom_id": "doc-005",
+      "result": {
+        "type": "errored",
+        "error": {
+          "type": "invalid_request_error",
+          "message": "messages.0: schema validation failed: required field missing"
+        }
+      }
+    },
+    {
+      "custom_id": "doc-006",
+      "result": {
+        "type": "expired",
+        "error": {
+          "type": "expired",
+          "message": "batch processing window elapsed without completing this request"
+        }
+      }
+    },
+    {
+      "custom_id": "doc-007",
+      "result": {
+        "type": "canceled",
+        "error": {
+          "type": "canceled",
+          "message": "operator canceled the batch"
+        }
+      }
+    },
+    {
+      "custom_id": "doc-008",
+      "result": {
+        "type": "succeeded",
+        "message": {
+          "id": "msg_01XYZ", "model": "claude-sonnet-4-5",
+          "content": [{"type": "text", "text": "{\"invoice_number\":\"INV-9988\",\"vendor_name\":\"Big Distributor\",\"total_amount\":50000.00,\"currency\":\"EUR\"}"}],
+          "usage": {"input_tokens": 220, "output_tokens": 70}
+        }
+      }
+    }
+  ]
+}

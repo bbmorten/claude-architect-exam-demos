@@ -1,0 +1,49 @@
+{
+  "_comment": [
+    "PROJECT-SCOPED MCP CONFIG — committed alongside the source tree at the",
+    "repo root as `.mcp.json`. Every contributor who opens this project sees",
+    "exactly the same servers. Use this scope for tools the WHOLE TEAM needs",
+    "to share (the org's shared GitHub MCP, the internal docs server, the",
+    "shared design-system reader).",
+    "",
+    "Secrets go in the ENV — NEVER inline a token here. The `${GITHUB_TOKEN}`",
+    "syntax expands from the user's shell at startup, so the same committed",
+    "config works with each developer's personal credentials. If the env var",
+    "is unset the MCP launch will fail loudly, which is what you want.",
+    "",
+    "Compare to `user.claude.json` — that file is for PERSONAL servers (an",
+    "experimental MCP, a hobby project's tools) that nobody else on the team",
+    "should see.",
+    "",
+    "CONCEPT: MCP scope + env-var expansion. Project scope = shared via",
+    "version control; secrets ride in via ${ENV_VAR}, never inline. Tools",
+    "from every server here surface as mcp__<server>__<tool>.",
+    "See ../../CONCEPTS.md#mcp-model-context-protocol"
+  ],
+
+  "mcpServers": {
+    "github": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+
+    "internal_docs": {
+      "type": "http",
+      "url": "https://docs.internal.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${INTERNAL_DOCS_TOKEN}"
+      }
+    },
+
+    "issue_catalog": {
+      "_comment": "A local stdio server that EXPOSES RESOURCES (an issue list) — see resources_demo.py.",
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "python", "exam_demos/task_2_4_mcp_scope_and_env/resources_demo.py", "--serve"]
+    }
+  }
+}

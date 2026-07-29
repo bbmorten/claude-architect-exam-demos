@@ -1,0 +1,8 @@
+Eastern grebe population change, 2019-2023.
+
+  Basin            2019    2023    delta
+  ---------------- ------ ------- -------
+  Lake Okanagan    1,820  1,610   -11.5%
+  Skaha            642    615     -4.2%
+
+Source: BC Wildlife Annual Tally (2024), table 3.
